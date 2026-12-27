@@ -1,0 +1,82 @@
+{
+  "version": "2.0.0",
+  "study": "table2",
+  "config": {
+    "seed": 3704481,
+    "repetitions": 100,
+    "sample_sizes": [
+      500,
+      1000,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "fig2": {
+      "networks": [
+        "child",
+        "alarm",
+        "hailfinder",
+        "hepar2",
+        "win95pts",
+        "pigs"
+      ],
+      "n": 150000,
+      "workers": 9
+    },
+    "fig3": {
+      "networks": [
+        "asia",
+        "survey",
+        "child",
+        "insurance",
+        "mildew",
+        "alarm",
+        "hepar2",
+        "hailfinder",
+        "win95pts",
+        "pathfinder"
+      ],
+      "draws": 2048,
+      "sweeps": 1
+    },
+    "fig4": {
+      "networks": [
+        "ecoli70",
+        "magic-niab",
+        "magic-irri",
+        "arth150"
+      ]
+    },
+    "table2": {
+      "networks": [
+        "pathfinder"
+      ],
+      "n": 1000,
+      "dimensions": [
+        2,
+        5,
+        10,
+        15,
+        20,
+        25
+      ]
+    }
+  },
+  "smoke": false,
+  "expected": 600,
+  "jobs": 1,
+  "graphs": {
+    "pathfinder": "2a56c5dc2ee9763967407057c35c9f4b21785dde65d150f66650e63103164a04"
+  },
+  "python": "3.13.2",
+  "system": "Windows",
+  "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "logical_cpus": 16,
+  "packages": {
+    "numpy": "2.2.6",
+    "networkx": "3.2.1",
+    "scipy": "1.15.2",
+    "threadpoolctl": "3.6.0"
+  }
+}

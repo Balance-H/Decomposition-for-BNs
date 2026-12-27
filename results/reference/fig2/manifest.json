@@ -1,0 +1,87 @@
+{
+  "version": "2.0.0",
+  "study": "fig2",
+  "config": {
+    "seed": 3704481,
+    "repetitions": 100,
+    "sample_sizes": [
+      500,
+      1000,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "fig2": {
+      "networks": [
+        "child",
+        "alarm",
+        "hailfinder",
+        "hepar2",
+        "win95pts",
+        "pigs"
+      ],
+      "n": 150000,
+      "workers": 9
+    },
+    "fig3": {
+      "networks": [
+        "asia",
+        "survey",
+        "child",
+        "insurance",
+        "mildew",
+        "alarm",
+        "hepar2",
+        "hailfinder",
+        "win95pts",
+        "pathfinder"
+      ],
+      "draws": 2048,
+      "sweeps": 1
+    },
+    "fig4": {
+      "networks": [
+        "ecoli70",
+        "magic-niab",
+        "magic-irri",
+        "arth150"
+      ]
+    },
+    "table2": {
+      "networks": [
+        "pathfinder"
+      ],
+      "n": 1000,
+      "dimensions": [
+        2,
+        5,
+        10,
+        15,
+        20,
+        25
+      ]
+    }
+  },
+  "smoke": false,
+  "expected": 600,
+  "jobs": 1,
+  "graphs": {
+    "child": "c4cc0f18181022abd13a20a7e6e4c67eae4496626b35abe7a8a9dfa0cec7e0a1",
+    "alarm": "c8a9582c4553bc6abbea618793f40b013c741d259ab25410f4c13d1aeda47226",
+    "hailfinder": "481b9ece76e2c76b6742d972818a2eec1db63d5dc719b9d90dd8fe76f08a6d34",
+    "hepar2": "f84c274bf9589067ef8cdd04979dd3fabd35d84be37606ab79f60e73d867f96d",
+    "win95pts": "bc74ab5cee928cd2ffed53ac8f74d82a354e7b80932b80da315e772deb497dda",
+    "pigs": "b2f65c41fa82fcfb1c8d9156ae238b234d4d30dea62b59c6523184892f9d5dbb"
+  },
+  "python": "3.13.2",
+  "system": "Windows",
+  "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "logical_cpus": 16,
+  "packages": {
+    "numpy": "2.2.6",
+    "networkx": "3.2.1",
+    "scipy": "1.15.2",
+    "threadpoolctl": "3.6.0"
+  }
+}

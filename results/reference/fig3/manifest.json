@@ -1,0 +1,91 @@
+{
+  "version": "2.0.0",
+  "study": "fig3",
+  "config": {
+    "seed": 3704481,
+    "repetitions": 100,
+    "sample_sizes": [
+      500,
+      1000,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "fig2": {
+      "networks": [
+        "child",
+        "alarm",
+        "hailfinder",
+        "hepar2",
+        "win95pts",
+        "pigs"
+      ],
+      "n": 150000,
+      "workers": 9
+    },
+    "fig3": {
+      "networks": [
+        "asia",
+        "survey",
+        "child",
+        "insurance",
+        "mildew",
+        "alarm",
+        "hepar2",
+        "hailfinder",
+        "win95pts",
+        "pathfinder"
+      ],
+      "draws": 2048,
+      "sweeps": 1
+    },
+    "fig4": {
+      "networks": [
+        "ecoli70",
+        "magic-niab",
+        "magic-irri",
+        "arth150"
+      ]
+    },
+    "table2": {
+      "networks": [
+        "pathfinder"
+      ],
+      "n": 1000,
+      "dimensions": [
+        2,
+        5,
+        10,
+        15,
+        20,
+        25
+      ]
+    }
+  },
+  "smoke": false,
+  "expected": 6000,
+  "jobs": 4,
+  "graphs": {
+    "asia": "97848c1cf76dd2cfc9fa656d8a6ef865cf8aaf1173e1b86bef762873840bc6ac",
+    "survey": "4df23e9414bd9608d34c65e67012889263794299ceaeb0aa72b0f89303996cc6",
+    "child": "c4cc0f18181022abd13a20a7e6e4c67eae4496626b35abe7a8a9dfa0cec7e0a1",
+    "insurance": "34d2e01e0ca2733b7daa1c8ba6ec6619f8271c2804a82aa90b9ac815ab8a7bbf",
+    "mildew": "3f3d987dd92fe9a7fc7f57201aa983d81471551ba2691288caa5e4149d8287a5",
+    "alarm": "c8a9582c4553bc6abbea618793f40b013c741d259ab25410f4c13d1aeda47226",
+    "hepar2": "f84c274bf9589067ef8cdd04979dd3fabd35d84be37606ab79f60e73d867f96d",
+    "hailfinder": "481b9ece76e2c76b6742d972818a2eec1db63d5dc719b9d90dd8fe76f08a6d34",
+    "win95pts": "bc74ab5cee928cd2ffed53ac8f74d82a354e7b80932b80da315e772deb497dda",
+    "pathfinder": "2a56c5dc2ee9763967407057c35c9f4b21785dde65d150f66650e63103164a04"
+  },
+  "python": "3.13.2",
+  "system": "Windows",
+  "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "logical_cpus": 16,
+  "packages": {
+    "numpy": "2.2.6",
+    "networkx": "3.2.1",
+    "scipy": "1.15.2",
+    "threadpoolctl": "3.6.0"
+  }
+}

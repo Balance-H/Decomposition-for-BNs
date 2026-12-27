@@ -146,6 +146,8 @@ def run(study, cfg, args):
                 python=platform.python_version(), system=platform.system(),
                 cpu=platform.processor(), logical_cpus=os.cpu_count(),
                 packages={p: version(p) for p in ("numpy", "networkx", "scipy", "threadpoolctl")})
+    if (folder / "raw.csv").exists() and not any(folder.glob("attempt-*.jsonl")):
+        raise ValueError(f"cannot resume exported tables without journals, choose a new --out: {folder}")
     if manifest.exists():
         if not args.resume or json.loads(manifest.read_text(encoding="utf-8")) != meta:
             raise ValueError(f"use a fresh output directory or --resume with matching settings: {folder}")

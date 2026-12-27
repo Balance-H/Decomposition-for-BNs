@@ -1,0 +1,85 @@
+{
+  "version": "2.0.0",
+  "study": "fig4",
+  "config": {
+    "seed": 3704481,
+    "repetitions": 100,
+    "sample_sizes": [
+      500,
+      1000,
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "fig2": {
+      "networks": [
+        "child",
+        "alarm",
+        "hailfinder",
+        "hepar2",
+        "win95pts",
+        "pigs"
+      ],
+      "n": 150000,
+      "workers": 9
+    },
+    "fig3": {
+      "networks": [
+        "asia",
+        "survey",
+        "child",
+        "insurance",
+        "mildew",
+        "alarm",
+        "hepar2",
+        "hailfinder",
+        "win95pts",
+        "pathfinder"
+      ],
+      "draws": 2048,
+      "sweeps": 1
+    },
+    "fig4": {
+      "networks": [
+        "ecoli70",
+        "magic-niab",
+        "magic-irri",
+        "arth150"
+      ]
+    },
+    "table2": {
+      "networks": [
+        "pathfinder"
+      ],
+      "n": 1000,
+      "dimensions": [
+        2,
+        5,
+        10,
+        15,
+        20,
+        25
+      ]
+    }
+  },
+  "smoke": false,
+  "expected": 2400,
+  "jobs": 4,
+  "graphs": {
+    "ecoli70": "28643382a52e72b8f061fbd98481992cb250f7a129ea58f79987d52af2846ba9",
+    "magic-niab": "091a187cb6d754598021637c1403d5024a5633a1522f62c6becc03892c5cc5c1",
+    "magic-irri": "31b446648e35598cd8c67d5d2a0dd4e536e66003d867b3f7b5f2285886cbb5e2",
+    "arth150": "7b645f7ca45f0ae69f8652c62252e03a42b8121d43ec9e24d720e902a3907274"
+  },
+  "python": "3.13.2",
+  "system": "Windows",
+  "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "logical_cpus": 16,
+  "packages": {
+    "numpy": "2.2.6",
+    "networkx": "3.2.1",
+    "scipy": "1.15.2",
+    "threadpoolctl": "3.6.0"
+  }
+}

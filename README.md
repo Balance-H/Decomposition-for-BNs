@@ -49,6 +49,16 @@ python -m unittest discover -s tests -v
 * **Table II.** [inference.py](bn_decomp/inference.py) retains incoming messages from pruned leaves, so a query uses the same fitted distribution throughout. [baselines.py](bn_decomp/baselines.py) implements [Wu's lossless separator allocation](https://cdn.aaai.org/FLAIRS/2007/FLAIRS07-030.pdf) and calibrated junction-tree belief propagation. [factor.py](bn_decomp/factor.py) aligns axes by name and streams all cells in query order. One model and dataset are shared per dimension. Each method is prepared once. Method initialization seconds are recorded separately, repeated on each row of the group. Query timing includes query planning and computing all probabilities. It excludes fitting, structure construction, initialization, reference computation and scoring. Order rotates. Mean RMSE averages the square root of each query's MSE. All three outputs are checked for normalization and agreement.
 * **Scheduling.** `--jobs` parallelizes independent accuracy trials only. Timing studies run sequentially with single-threaded numerical libraries, apart from the explicit Figure 2 workers. Throughput and timing ratios depend on the host.
 
+## New validation run
+
+[Figure 2](results/reference/fig2.png) · [Figure 3](results/reference/fig3.png) · [Figure 4](results/reference/fig4.png) · [Table II](results/reference/table2.csv) · [Raw trials, summaries and manifests](results/reference)
+
+The reference run used Windows, a Ryzen 7 5800H (8 physical cores, 16 logical processors) and Python 3.13.2. The computation code is at [c470125](https://github.com/Balance-H/Decomposition-for-BNs/commit/c470125e904cde62b6a41618968d612812ca341a). All 9,600 planned trials finished without reported failure. Published tables are exports. Use a fresh directory for reruns.
+
+* In Figure 2, mean global/parallel time ratios in the order above were **0.954, 0.943, 1.004, 0.917, 0.881 and 0.919**. Every assembled CPT matched the serial result exactly. These measurements show no consistent acceleration on this host. The historical ratios in Table S.1 used a different implementation and hardware.
+* Figure 3 retains 106 negative Monte Carlo KL estimates out of 6,000 trials. The underlying divergence is nonnegative. At n = 10,000, group mean KL ranged from 0.00075 to 0.03015 nats. Figure 4 mean W₂ at that sample size was 0.0278, 0.0266, 0.0328 and 0.0420 in network order.
+* Across Table II's 600 queries, the largest absolute cell difference between the proposed method and either baseline was **1.28 × 10⁻¹⁴**. At dimension 2, mean query times were 4.74, 8.87 and 2.29 ms for decomposition, lossless and belief propagation, respectively. At dimension 25 they were 382.66, 427.18 and 422.75 ms. Compare methods within this run only. Shared blocked sum-product arithmetic, calibration and the timing boundaries differ from the historical notebooks.
+
 ## Library example
 
 ```python
