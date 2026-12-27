@@ -77,42 +77,78 @@ def evaluate(factors, query):
 
 
 def _split_product(factors, query, prefix, tail):
-    """Factor a wide sum into two matrices when few latent axes remain.
+    """Split a conditional product into two matrices for each output block.
 
-    Conditional on the remaining hidden variables, disconnected components
-    of the query can be split between two sides of a matrix product. Compute
-    each side once and slice away prefix assignments before multiplication.
+    Prefix variables are fixed per block, so shared prefix axes do not link
+    tail components. A queried hub can likewise be shared as a matrix batch
+    axis: retain both its states in the output, summing only hidden axes.
     """
     hidden = tuple(sorted(set().union(*(f.axes for f in factors)) - set(query)))
     if len(hidden) > 3 or len(tail) < 12:
         return None
-    graph = nx.Graph()
-    graph.add_nodes_from(query)
-    for f in factors:
-        part = [v for v in f.axes if v not in hidden]
-        if part:
-            graph.add_edges_from((part[0], v) for v in part[1:])
+
+    def components(conditioned):
+        graph = nx.Graph()
+        graph.add_nodes_from(v for v in tail if v not in conditioned)
+        for f in factors:
+            part = [v for v in f.axes if v in graph]
+            if len(part) > 1:
+                # A factor induces a clique. A star suffices for connectivity.
+                graph.add_edges_from((part[0], v) for v in part[1:])
+        return sorted(nx.connected_components(graph), key=len, reverse=True)
+
+    shared = ()
+    groups = components(shared)
+    if len(groups[0]) > (len(tail) + 1) // 2:
+        # Condition on a high-incidence output variable only if this actually
+        # disconnects its component. Rebuild to preserve within-factor edges.
+        hub = max((v for v in tail if v in groups[0]),
+                  key=lambda v: sum(v in f.axes for f in factors))
+        candidate = components((hub,))
+        if len(candidate) > len(groups):
+            shared, groups = (hub,), candidate
     left, right = set(), set()
-    for component in sorted(nx.connected_components(graph), key=len, reverse=True):
+    for group in groups:
         side = left if len(left) <= len(right) else right
-        side.update(component)
-    if not right or max(len(left), len(right)) + len(hidden) > 18:
+        side.update(group)
+    if not right:
         return None
 
-    def matrix(side, parts):
-        axes = tuple(v for v in prefix if v in side) + hidden + tuple(v for v in tail if v in side)
-        shape = (2,) * len(side.intersection(prefix)) + (2**len(hidden), -1)
+    # Prefix axes may appear on both sides. Only store prefixes actually used
+    # by the assigned factors. Assign prefix-only and hidden-only factors once.
+    first, second = [], []
+    for f in factors:
+        (first if right.isdisjoint(f.axes) else second).append(f)
+
+    def layout(side, parts):
+        used = set().union(*(f.axes for f in parts))
+        front = tuple(v for v in prefix if v in used)
+        back = tuple(v for v in tail if v in side)
+        return front, back
+
+    la, lb = layout(left, first), layout(right, second)
+    if max(len(front) + len(back) for front, back in (la, lb)) + len(shared) + len(hidden) > 18:
+        return None
+
+    def matrix(parts, layout):
+        front, back = layout
+        axes = front + shared + hidden + back
+        shape = (2,) * (len(front) + len(shared)) + (2**len(hidden), 2**len(back))
         return np.ascontiguousarray(multiply(parts, axes).values).reshape(shape)
 
-    a = matrix(left, [f for f in factors if right.isdisjoint(f.axes)])
-    b = matrix(right, [f for f in factors if not right.isdisjoint(f.axes)])
-    joined = [v for v in tail if v in left] + [v for v in tail if v in right]
+    a, b = matrix(first, la), matrix(second, lb)
+    joined = shared + la[1] + lb[1]
     perm = tuple(joined.index(v) for v in tail)
 
     def contract(fixed):
-        x = a[tuple(fixed[v] for v in prefix if v in left)]
-        y = b[tuple(fixed[v] for v in prefix if v in right)]
-        return (x.T @ y).reshape((2,) * len(tail)).transpose(perm)
+        x = a[tuple(fixed[v] for v in la[0])]
+        y = b[tuple(fixed[v] for v in lb[0])]
+        if hidden:
+            values = x.swapaxes(-1, -2) @ y
+        else:
+            values = x[..., 0, :, None] * y[..., 0, None, :]
+        return values.reshape((2,) * len(tail)).transpose(perm)
+
     return contract
 
 

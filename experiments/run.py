@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import nullcontext
 from functools import lru_cache
+from itertools import groupby
 from hashlib import sha256
 from importlib.metadata import version
 import json
@@ -23,7 +24,7 @@ from bn_decomp import __version__
 from bn_decomp.data import load_graph
 from bn_decomp.discrete import (binary_data, fit_plan, local_plan, merge,
                                 random_model, sample)
-from bn_decomp.parallel import ParallelMLE
+from bn_decomp.parallel import ParallelMLE, serial_plan, _counter
 from bn_decomp.tree import build_tree
 
 CONFIG = Path(__file__).with_name("protocol.json")
@@ -57,24 +58,32 @@ def timed(func, *args):
     return perf_counter() - start, value
 
 
-@lru_cache(maxsize=1)
-def learning(name, data_dir, limit):
-    g, tree = setup(name, data_dir)
-    plan = local_plan(g, tree, cancel=False)
-    engine = ParallelMLE(plan, limit)
-    return plan[0], engine
+def fit_trials(todo):
+    for name, items in groupby(todo, lambda row: row[1]["network"]):
+        rows = list(items)
+        _, _, spec, data_dir, _ = rows[0]
+        try:
+            graph, tree = setup(name, data_dir)
+            plan = local_plan(graph, tree, cancel=False)
+            pair = serial_plan(plan[0]), ParallelMLE(plan, spec["workers"])
+        except Exception as exc:
+            for row in rows:
+                yield dict(**row[1], error=f"{type(exc).__name__}: {exc}")
+            continue
+        with pair[0], pair[1]:
+            for row in rows:
+                yield trial(row, pair)
 
 
-def fig2(task, graph, spec, rng, data_dir):
-    full, engine = learning(task["network"], data_dir, spec["workers"])
+def fig2(task, graph, rng, engines):
+    serial, engine = engines
     data = binary_data(sample(random_model(graph, rng), task["size"], rng), graph)
-    with engine:
-        if task["rep"] % 2:
-            local_s, local = timed(engine.fit, data)
-            global_s, direct = timed(fit_plan, full, data)
-        else:
-            global_s, direct = timed(fit_plan, full, data)
-            local_s, local = timed(engine.fit, data)
+    if task["rep"] % 2:
+        local_s, local = timed(engine._fit_validated, data)
+        global_s, direct = timed(serial._fit_validated, data)
+    else:
+        global_s, direct = timed(serial._fit_validated, data)
+        local_s, local = timed(engine._fit_validated, data)
     for v, (pa, table) in direct.items():
         if local[v][0] != pa or not np.array_equal(local[v][1], table):
             raise ArithmeticError(f"unequal local/global MLE at {v}")
@@ -87,14 +96,14 @@ def discrete_plan(name, data_dir):
     return local_plan(*setup(name, data_dir))
 
 
-def trial(args):
+def trial(args, engines=None):
     study, task, spec, data_dir, master = args
     try:
         graph, tree = setup(task["network"], data_dir)
         rng = np.random.default_rng(task["seed"])
         n = task["size"]
         if study == "fig2":
-            values = fig2(task, graph, spec, rng, data_dir)
+            values = fig2(task, graph, rng, engines)
         elif study == "fig3":
             from bn_decomp.metrics import discrete_metrics
             truth = random_model(graph, rng)
@@ -146,6 +155,8 @@ def run(study, cfg, args):
                 python=platform.python_version(), system=platform.system(),
                 cpu=platform.processor(), logical_cpus=os.cpu_count(),
                 packages={p: version(p) for p in ("numpy", "networkx", "scipy", "threadpoolctl")})
+    if study == "fig2":
+        meta["backend"] = "c" if _counter() else "numpy"
     if (folder / "raw.csv").exists() and not any(folder.glob("attempt-*.jsonl")):
         raise ValueError(f"cannot resume exported tables without journals, choose a new --out: {folder}")
     if manifest.exists():
@@ -165,7 +176,8 @@ def run(study, cfg, args):
         journal = folder / f"attempt-{len(list(folder.glob('attempt-*.jsonl'))):04d}.jsonl"
         pool = ProcessPoolExecutor(jobs) if jobs > 1 else nullcontext()
         with journal.open("x", encoding="utf-8") as f, pool as workers:
-            results = workers.map(trial, todo, chunksize=5) if workers else map(trial, todo)
+            results = (fit_trials(todo) if study == "fig2" else
+                       workers.map(trial, todo, chunksize=5) if workers else map(trial, todo))
             for i, row in enumerate(results, 1):
                 f.write(json.dumps(row, allow_nan=False) + "\n")
                 f.flush()

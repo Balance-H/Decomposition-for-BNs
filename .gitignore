@@ -9,3 +9,6 @@ results/*
 build/
 dist/
 .mplconfig/
+bn_decomp/_counts.dll
+bn_decomp/_counts.so
+!results/paired-v2.1.0/

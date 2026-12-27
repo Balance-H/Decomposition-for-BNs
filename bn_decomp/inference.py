@@ -2,6 +2,7 @@
 import networkx as nx
 import numpy as np
 
+from .calibrated import CalibratedPlan
 from .discrete import validate
 from .factor import Factor, blocks, eliminate, evaluate
 from .tree import prune
@@ -55,6 +56,11 @@ class Decomposition:
         self.nodes = set(model)
         self.potentials, self.owners = assign(tree, model)
         self.messages = calibrate(tree, self.potentials)
+        # Subclasses such as BP and Lossless have their own representations.
+        self._plan = None
+        if type(self) is Decomposition:
+            _, edges = traversal(tree)
+            self._plan = CalibratedPlan.compile(tree, edges, self.potentials, self.messages)
 
     def _active(self, query, evidence):
         return prune(self.tree, query, evidence)
@@ -69,6 +75,8 @@ class Decomposition:
                 or not (set(query) | evidence.keys()) <= self.nodes
                 or any(x not in (0, 1) for x in evidence.values())):
             raise ValueError("need distinct known query and evidence nodes and binary observations")
+        if self._plan is not None:
+            return self._plan.collect(query, evidence)
         active = self._active(query, evidence)
         root, edges = traversal(active)
         buckets = {c: [f.restrict(evidence) for f in self._inputs(c, active)] for c in active}
