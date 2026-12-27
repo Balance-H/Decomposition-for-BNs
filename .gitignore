@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+data/
+results/*
+!results/reference/
+*.egg-info/
+build/
+dist/
+.mplconfig/
